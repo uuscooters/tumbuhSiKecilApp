@@ -1,0 +1,13 @@
+package com.tumbuhsikecil.tumbuih_si_kecil_backend;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class TumbuihSiKecilBackendApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(TumbuihSiKecilBackendApplication.class, args);
+	}
+
+}
