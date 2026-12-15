@@ -5,6 +5,7 @@ import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.User;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.UserRepository;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.infrastructure.entity.SubscriptionOrderEntity;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.infrastructure.repository.SubscriptionOrderDataRepository;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -49,28 +50,13 @@ public class MidtransPaymentService {
          String orderId = "VIP-" + System.currentTimeMillis();
          long amount = 99000L; // Biaya VIP
 
-         Map<String, Object> transactionDetails = Map.of(
-                 "order_id", orderId,
-                 "gross_amount", amount
-         );
+         Map<String, Object> requestBody = getRequestBody(orderId, amount, user);
 
-         Map<String, Object> customerDetails = Map.of(
-                 "first_name", user.getFullName(),
-                 "email", user.getEmail()
-         );
+         if (serverKey == null || serverKey.isBlank()) {
+             throw new IllegalStateException(
+                     "MIDTRANS_SERVER_KEY wajib di set. Aplikasi tidak boleh start tanpa server key");
+         }
 
-         Map<String, Object> itemDetails = Map.of(
-                 "id", "VIP_YEARLY",
-                 "price", amount,
-                 "quantity", 1,
-                 "name", "Langganan Tumbuh si Kecil VIP 1 Tahun"
-         );
-
-         Map<String, Object> requesttBody = Map.of(
-                 "transaction_details", transactionDetails,
-                 "customer_details", customerDetails,
-                 "item_details", itemDetails
-         );
 
          // Basic Autth Header
          String authHeader = "Basic " +
@@ -81,7 +67,7 @@ public class MidtransPaymentService {
                  .uri(snapUrl)
                  .header("Authorization", authHeader)
                  .contentType(MediaType.APPLICATION_JSON)
-                 .body(requesttBody)
+                 .body(requestBody)
                  .retrieve()
                  .body(Map.class);
 
@@ -158,4 +144,30 @@ public class MidtransPaymentService {
              throw  new RuntimeException("Gagal menghitung SHA-512");
          }
      }
+
+    private static @NonNull Map<String, Object> getRequestBody(String orderId, long amount, User user) {
+        Map<String, Object> transactionDetails = Map.of(
+                "order_id", orderId,
+                "gross_amount", amount
+        );
+
+        Map<String, Object> customerDetails = Map.of(
+                "first_name", user.getFullName(),
+                "email", user.getEmail()
+        );
+
+        Map<String, Object> itemDetails = Map.of(
+                "id", "VIP_YEARLY",
+                "price", amount,
+                "quantity", 1,
+                "name", "Langganan Tumbuh si Kecil VIP 1 Tahun"
+        );
+
+        Map<String, Object> requesttBody = Map.of(
+                "transaction_details", transactionDetails,
+                "customer_details", customerDetails,
+                "item_details", itemDetails
+        );
+        return requesttBody;
+    }
 }

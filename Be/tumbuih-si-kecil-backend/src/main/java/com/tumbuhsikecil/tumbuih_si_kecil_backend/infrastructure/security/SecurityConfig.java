@@ -28,15 +28,10 @@ public class SecurityConfig {
                         session -> session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
                         ))
-                .headers(
-                        headers -> headers.frameOptions(
-                                HeadersConfigurer.FrameOptionsConfig::disable
-                        ))
                 .authorizeHttpRequests(
                         auth -> auth
                                 .requestMatchers(
                                         "/api/v1/auth/**",
-                                        "/h2-console/**",
                                         "/api/v1/payments/midtrans-callback"
                                         )
                                 .permitAll()

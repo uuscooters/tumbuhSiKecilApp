@@ -19,6 +19,9 @@ public class JwtService implements TokenServicePort {
     private final SecretKey key;
 
     public JwtService(@Value("${jwt.secret}") String secretString){
+        if (secretString == null || secretString.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT secret wajib di set , minimal 32 byte acak.");
+        }
         this.key = Keys.hmacShaKeyFor(secretString.getBytes(StandardCharsets.UTF_8));
     }
 
