@@ -9,6 +9,7 @@ import java.util.UUID;
 public interface ChildRepository {
     Child save(Child child);
     Optional<Child> findById(UUID id);
+    Optional<Child> findByIdAndUserId(UUID id, UUID userId);
     List<Child> findByUserId(UUID userId);
     void deleteById(UUID id);
 

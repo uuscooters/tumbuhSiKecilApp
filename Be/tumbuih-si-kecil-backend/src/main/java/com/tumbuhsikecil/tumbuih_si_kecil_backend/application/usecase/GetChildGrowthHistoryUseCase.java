@@ -1,6 +1,8 @@
 package com.tumbuhsikecil.tumbuih_si_kecil_backend.application.usecase;
 
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.dto.GrowthRecordResponse;
+import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.exception.ResourceNotFoundException;
+import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.ChildRepository;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.GrowthRecordRepository;
 
 import java.util.ArrayList;
@@ -9,14 +11,19 @@ import java.util.UUID;
 
 public class GetChildGrowthHistoryUseCase {
 
+    private final ChildRepository childRepository;
     private final GrowthRecordRepository growthRecordRepository;
 
-    public GetChildGrowthHistoryUseCase(GrowthRecordRepository repository) {
-        this.growthRecordRepository = repository;
+    public GetChildGrowthHistoryUseCase(GrowthRecordRepository growthRecordRepository,  ChildRepository childRepository) {
+        this.growthRecordRepository = growthRecordRepository;
+        this.childRepository = childRepository;
     }
 
-    public List<GrowthRecordResponse> execute(UUID childId) {
-        return growthRecordRepository.findByChildIdOrderByMeasurementDateAsc(childId).stream()
+    public List<GrowthRecordResponse> execute(UUID userId,UUID childId) {
+        childRepository.findByIdAndUserId(childId, userId).orElseThrow(
+                () -> new ResourceNotFoundException("Child not Found")
+        );
+        return  growthRecordRepository.findByChildIdOrderByMeasurementDateAsc(childId).stream()
                 .map(GrowthRecordResponse::fromDomain)
                 .toList();
     }

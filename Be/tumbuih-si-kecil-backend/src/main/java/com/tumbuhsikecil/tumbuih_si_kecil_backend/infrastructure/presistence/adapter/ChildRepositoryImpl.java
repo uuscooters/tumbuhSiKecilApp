@@ -30,6 +30,12 @@ public class ChildRepositoryImpl implements ChildRepository {
     public Optional<Child> findById(UUID id) { return repository.findById(id).map(this::toDomain); }
 
     @Override
+    public Optional<Child> findByIdAndUserId(UUID id, UUID userId) {
+        return repository.findByIdAndUserId(id, userId).map(this::toDomain);
+    }
+
+
+    @Override
     public List<Child> findByUserId(UUID userId) {
         return repository.findByUserId(userId).stream()
                 .map(this::toDomain)

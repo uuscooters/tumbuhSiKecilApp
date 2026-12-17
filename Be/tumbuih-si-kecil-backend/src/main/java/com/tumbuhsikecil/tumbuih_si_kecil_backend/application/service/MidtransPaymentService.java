@@ -35,8 +35,13 @@ public class MidtransPaymentService {
 
      public MidtransPaymentService(
              SubscriptionOrderDataRepository orderRepository,
-             UserRepository userRepository
-     ) {
+             UserRepository userRepository,
+             @Value("${midtrans.server-key}") String serverKey,
+             @Value("${midtrans.snap-url}") String snapUrl)
+      {
+          if (serverKey == null || serverKey.isBlank()) {
+              throw new IllegalStateException("MIDTRANS_SERVER_KEY wajib di set. Aplikasi tidak boleh start tanpa server key.");
+          }
          this.orderRepository = orderRepository;
          this.userRepository = userRepository;
          this.restClient = RestClient.builder().build();
@@ -51,12 +56,6 @@ public class MidtransPaymentService {
          long amount = 99000L; // Biaya VIP
 
          Map<String, Object> requestBody = getRequestBody(orderId, amount, user);
-
-         if (serverKey == null || serverKey.isBlank()) {
-             throw new IllegalStateException(
-                     "MIDTRANS_SERVER_KEY wajib di set. Aplikasi tidak boleh start tanpa server key");
-         }
-
 
          // Basic Autth Header
          String authHeader = "Basic " +

@@ -9,6 +9,7 @@ import com.tumbuhsikecil.tumbuih_si_kecil_backend.presentation.rest.request.Comp
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.presentation.rest.response.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,18 +31,25 @@ public class ImmunizationController {
 
     @GetMapping("/child/{childId}")
     public ResponseEntity<ApiResponse<List<ChildVaccineResponse>>> getChildVaccines(
-            @PathVariable UUID childId
+            @PathVariable UUID childId,
+            Authentication authentication
     ){
-        List<ChildVaccineResponse> schedules = getChildVaccinesUseCase.execute(childId);
+        UUID loggedInUSerId = (UUID) authentication.getPrincipal();
+
+        List<ChildVaccineResponse> schedules = getChildVaccinesUseCase.execute(loggedInUSerId, childId);
         return ResponseEntity.ok(ApiResponse.ok("Daftar jadwal vaksin anak berhasil diambil", schedules));
     }
 
     @PatchMapping("/{scheduledId}/complete")
     public ResponseEntity<ApiResponse<ChildVaccineResponse>> completeVaccine(
             @PathVariable UUID scheduledId,
-            @Valid @RequestBody CompleteVaccineRequest request
+            @Valid @RequestBody CompleteVaccineRequest request,
+            Authentication authentication
     ){
+        UUID loggedInUSerId = (UUID) authentication.getPrincipal();
+
         CompleteVaccineCommand command = new CompleteVaccineCommand(
+                loggedInUSerId,
                 scheduledId,
                 request.administeredDate(),
                 request.clinicName(),

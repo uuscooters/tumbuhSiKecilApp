@@ -2,6 +2,7 @@ package com.tumbuhsikecil.tumbuih_si_kecil_backend.application.usecase;
 
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.dto.GrowthRecordResponse;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.dto.RecordGrowthCommand;
+import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.exception.ResourceNotFoundException;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.Child;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.GrowthRecord;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.ZScoreResult;
@@ -28,8 +29,8 @@ public class RecordGrowthUseCase {
     }
 
     public GrowthRecordResponse execute(RecordGrowthCommand command) {
-        Child child = childRepository.findById(command.childId())
-                .orElseThrow(() -> new RuntimeException("Child not found"));
+        Child child = childRepository.findByIdAndUserId(command.childId(), command.userId())
+                .orElseThrow(() -> new ResourceNotFoundException("Child not found"));
 
         int ageInMonths = child.getAgeInMonthsAt(command.measurementDate());
 

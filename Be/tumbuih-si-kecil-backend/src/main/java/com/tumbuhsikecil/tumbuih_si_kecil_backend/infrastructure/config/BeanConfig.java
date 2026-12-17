@@ -64,8 +64,8 @@ public class BeanConfig {
     }
 
     @Bean
-    public GetChildGrowthHistoryUseCase getChildGrowthHistoryUseCase(GrowthRecordRepository growthRecordRepository) {
-        return new GetChildGrowthHistoryUseCase(growthRecordRepository);
+    public GetChildGrowthHistoryUseCase getChildGrowthHistoryUseCase(ChildRepository childRepository, GrowthRecordRepository growthRecordRepository) {
+        return new GetChildGrowthHistoryUseCase(growthRecordRepository, childRepository);
     }
 
     @Bean
@@ -74,13 +74,13 @@ public class BeanConfig {
     }
 
     @Bean
-    public GetChildVaccinesUseCase getChildVaccinesUseCase(ChildVaccineRepository childVaccineRepository) {
-        return new GetChildVaccinesUseCase(childVaccineRepository);
+    public GetChildVaccinesUseCase getChildVaccinesUseCase(ChildRepository childRepository, ChildVaccineRepository childVaccineRepository) {
+        return new GetChildVaccinesUseCase(childRepository, childVaccineRepository);
     }
 
     @Bean
-    public CompleteVaccineUseCase completeVaccineUseCase(ChildVaccineRepository childVaccineRepository) {
-        return new CompleteVaccineUseCase(childVaccineRepository);
+    public CompleteVaccineUseCase completeVaccineUseCase(ChildRepository childRepository, ChildVaccineRepository childVaccineRepository) {
+        return new CompleteVaccineUseCase(childRepository, childVaccineRepository);
     }
 
 }

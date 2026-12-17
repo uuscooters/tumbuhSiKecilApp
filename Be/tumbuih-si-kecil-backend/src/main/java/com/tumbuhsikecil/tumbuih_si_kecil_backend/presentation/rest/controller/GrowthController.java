@@ -9,6 +9,7 @@ import com.tumbuhsikecil.tumbuih_si_kecil_backend.presentation.rest.response.Api
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,9 +31,13 @@ public class GrowthController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<GrowthRecordResponse>> recordGrowth(
-            @Valid @RequestBody RecordGrowthRequest request
+            @Valid @RequestBody RecordGrowthRequest request,
+            Authentication authentication
     ){
+        UUID loggedUserId = (UUID) authentication.getPrincipal();
+
         RecordGrowthCommand command = new RecordGrowthCommand(
+                loggedUserId,
                 request.childId(),
                 request.measurementDate(),
                 request.weightKg(),
@@ -48,9 +53,12 @@ public class GrowthController {
 
     @GetMapping("/child/{childId}")
     public ResponseEntity<ApiResponse<List<GrowthRecordResponse>>> getChildGrowthHistory(
-            @PathVariable UUID childId
+            @PathVariable UUID childId,
+            Authentication authentication
     ){
-        List<GrowthRecordResponse> history = getChildGrowthHistoryUseCase.execute(childId);
+        UUID loggedUserId = (UUID) authentication.getPrincipal();
+
+        List<GrowthRecordResponse> history = getChildGrowthHistoryUseCase.execute(loggedUserId, childId);
         return ResponseEntity.ok(ApiResponse.ok( "Riwayat pertumbuhan berhasi diambil", history));
     }
 

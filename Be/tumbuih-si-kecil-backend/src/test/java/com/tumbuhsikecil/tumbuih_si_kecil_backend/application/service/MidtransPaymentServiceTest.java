@@ -37,7 +37,7 @@ class MidtransPaymentServiceTest {
 
     @BeforeEach
     void setUp() {
-        paymentService = new MidtransPaymentService(orderDataRepository, userRepository);
+        paymentService = new MidtransPaymentService(orderDataRepository, userRepository, dummyServerKey, "");
         ReflectionTestUtils.setField(
                 paymentService,
                 "serverKey",
