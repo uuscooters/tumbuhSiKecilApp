@@ -1,6 +1,7 @@
 package com.tumbuhsikecil.tumbuih_si_kecil_backend.application.usecase;
 
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.dto.ChildVaccineResponse;
+import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.exception.ResourceNotFoundException;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.ChildVaccineSchedule;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.ChildRepository;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.ChildVaccineRepository;
@@ -23,7 +24,7 @@ public class GetChildVaccinesUseCase {
 
     public List<ChildVaccineResponse> execute(UUID userId, UUID childId){
         childRepository.findByIdAndUserId(childId,userId).orElseThrow(
-                ()->new IllegalArgumentException("Child id not found"));
+                ()->new ResourceNotFoundException("Child id not found"));
 
         List<ChildVaccineSchedule> list = childVaccineRepository.findByChildIdOrderByDueDateAsc(childId);
         LocalDate today = LocalDate.now();
