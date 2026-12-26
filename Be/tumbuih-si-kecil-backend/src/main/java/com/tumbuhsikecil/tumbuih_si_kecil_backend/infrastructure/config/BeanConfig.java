@@ -14,6 +14,7 @@ import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.service.WhoGrowthCalcul
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.client.RestClient;
 
 import java.time.Clock;
 
@@ -24,6 +25,12 @@ public class BeanConfig {
     @ConditionalOnMissingBean(Clock.class)
     public Clock systemClock() {
         return Clock.systemDefaultZone();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(RestClient.Builder.class)
+    public RestClient.Builder restClientBuilder() {
+        return RestClient.builder();
     }
 
     @Bean
