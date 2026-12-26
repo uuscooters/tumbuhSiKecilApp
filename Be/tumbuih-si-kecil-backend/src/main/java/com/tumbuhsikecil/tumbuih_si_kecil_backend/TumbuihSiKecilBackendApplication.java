@@ -2,8 +2,10 @@ package com.tumbuhsikecil.tumbuih_si_kecil_backend;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
+@EnableScheduling
 public class TumbuihSiKecilBackendApplication {
 
 	public static void main(String[] args) {

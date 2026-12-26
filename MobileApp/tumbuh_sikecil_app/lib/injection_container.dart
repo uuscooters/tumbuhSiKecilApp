@@ -64,6 +64,7 @@ Future<void> initDependency() async {
       loginUseCase: sl<LoginUseCase>(),
       registerUseCase: sl<RegisterUseCase>(),
       authRepository: sl<AuthRepository>(),
+      sessionExpiredStream: sl<DioClient>().sessionExpiredStream,
     ),
   );
 

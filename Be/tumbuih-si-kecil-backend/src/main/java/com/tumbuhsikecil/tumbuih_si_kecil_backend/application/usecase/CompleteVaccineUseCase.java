@@ -6,6 +6,7 @@ import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.exception.Resource
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.ChildVaccineSchedule;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.ChildRepository;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.ChildVaccineRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 public class CompleteVaccineUseCase {
     private final ChildRepository childRepository;
@@ -19,6 +20,7 @@ public class CompleteVaccineUseCase {
         this.childVaccineRepository = childVaccineRepository;
     }
 
+    @Transactional
     public ChildVaccineResponse execute(CompleteVaccineCommand command){
         ChildVaccineSchedule schedule = childVaccineRepository.findById(command.scheduleId())
                 .orElseThrow(() -> new ResourceNotFoundException("Jadwal vaksin tidak ditemukan"));

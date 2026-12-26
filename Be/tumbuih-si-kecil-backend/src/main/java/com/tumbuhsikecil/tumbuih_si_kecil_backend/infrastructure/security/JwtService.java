@@ -10,47 +10,70 @@ import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 public class JwtService implements TokenServicePort {
 
-    private static final Long EXPIRATION_TIME = 1000L * 60 * 60 * 24 * 7; // 7 HARI
     private final SecretKey key;
+    private final long accessTokenExpirationSeconds;
 
-    public JwtService(@Value("${jwt.secret}") String secretString){
-        if (secretString == null || secretString.getBytes(StandardCharsets.UTF_8).length < 32) {
-            throw new IllegalStateException("JWT secret wajib di set , minimal 32 byte acak.");
+    public JwtService(
+            @Value("${jwt.secret}") String secretString,
+            @Value("${jwt.access-token-expiration-seconds:900}") long accessTokenExpirationSeconds
+    ) {
+        if (secretString == null
+                || secretString.isBlank()
+                || secretString.trim().getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT_SECRET wajib diset dan minimal 32 byte acak.");
+        }
+        if (accessTokenExpirationSeconds <= 0) {
+            throw new IllegalStateException("Masa berlaku JWT access token harus lebih dari 0 detik.");
         }
         this.key = Keys.hmacShaKeyFor(secretString.getBytes(StandardCharsets.UTF_8));
+        this.accessTokenExpirationSeconds = accessTokenExpirationSeconds;
     }
 
     @Override
     public String generateToken(UUID userId, String email) {
+        long nowMillis = System.currentTimeMillis();
         return Jwts.builder()
-                .subject(userId.toString())  // menyimpan userId ke dalam kalim standart
-                .claim("email", email) // menyimpan data tambahan (custom claim)
-                .issuedAt(new Date()) // waktu pembuatan token (timestamp sekarang)
-                .expiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME)) // masa berlaku
-                .signWith(key) // memberikan tanda tangan kriptogrqafi dengan SECRET_STRING
-                .compact(); // mengemas semuanya menjadi 3 bagian (Header.Payload.Signature)
+                .id(UUID.randomUUID().toString())
+                .subject(userId.toString())
+                .claim("email", email)
+                .issuedAt(new Date(nowMillis))
+                .expiration(new Date(nowMillis + (accessTokenExpirationSeconds * 1000L)))
+                .signWith(key)
+                .compact();
     }
 
-    public UUID extractUserId(String token){
-        Claims claims = extractClaims(token);
-        return UUID.fromString(claims.getSubject());
+    @Override
+    public long getAccessTokenExpirationSeconds() {
+        return accessTokenExpirationSeconds;
     }
 
-    public boolean isTokenValid(String token){
+    public Optional<UUID> extractValidUserId(String token) {
+        if (token == null || token.isBlank()) {
+            return Optional.empty();
+        }
         try {
             Claims claims = extractClaims(token);
-            return !claims.getExpiration().before(new Date());
+            Date expiration = claims.getExpiration();
+            if (expiration == null || !expiration.after(new Date())) {
+                return Optional.empty();
+            }
+            String subject = claims.getSubject();
+            if (subject == null || subject.isBlank()) {
+                return Optional.empty();
+            }
+            return Optional.of(UUID.fromString(subject));
         } catch (Exception e) {
-            return false;
+            return Optional.empty();
         }
     }
 
-    private Claims extractClaims(String token){
+    private Claims extractClaims(String token) {
         return Jwts.parser()
                 .verifyWith(key)
                 .build()

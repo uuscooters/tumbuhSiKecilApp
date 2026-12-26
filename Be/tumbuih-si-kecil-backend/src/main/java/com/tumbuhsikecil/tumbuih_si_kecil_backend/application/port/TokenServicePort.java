@@ -4,4 +4,8 @@ import java.util.UUID;
 
 public interface TokenServicePort {
     String generateToken(UUID userId, String email);
+
+    default long getAccessTokenExpirationSeconds() {
+        return 900L;
+    }
 }

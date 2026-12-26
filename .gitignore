@@ -9,6 +9,8 @@ Thumbs.db
 *.ipr
 *.iws
 .vscode/
+.agents/
+.wt/
 
 #===========================
 # Environment & Secret Files
@@ -16,8 +18,8 @@ Thumbs.db
 
 .env
 .env.*
+!.env.example
 **/application-local.properties
-**/application-prod.properties
 **/*.jks
 **/*.keystore
 **/key.properties
