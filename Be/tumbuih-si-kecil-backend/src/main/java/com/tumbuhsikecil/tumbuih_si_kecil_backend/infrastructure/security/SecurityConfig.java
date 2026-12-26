@@ -31,7 +31,8 @@ public class SecurityConfig {
                         auth -> auth
                                 .requestMatchers(
                                         "/api/v1/auth/**",
-                                        "/api/v1/payments/midtrans-callback"
+                                        "/api/v1/payments/midtrans-callback",
+                                        "/actuator/health"
                                         )
                                 .permitAll()
                                 .anyRequest()
