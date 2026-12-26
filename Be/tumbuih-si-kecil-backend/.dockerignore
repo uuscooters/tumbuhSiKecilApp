@@ -1,0 +1,14 @@
+target/
+build/
+.idea/
+*.iml
+.mvn/
+mvnw
+mvnw.cmd
+.env
+.env.*
+*.log
+.git/
+.gitignore
+HELP.md
+src/test/
