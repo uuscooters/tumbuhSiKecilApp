@@ -4,16 +4,21 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,6 +38,34 @@ class InfrastructureHealthAndSchemaIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private ApplicationContext applicationContext;
+
+    @Test
+    @DisplayName("Setiap custom security OncePerRequestFilter wajib menonaktifkan auto-registrasi servlet ganda")
+    @SuppressWarnings("rawtypes")
+    void customSecurityFiltersDisableDuplicateServletContainerRegistration() {
+        Map<String, OncePerRequestFilter> filters = applicationContext.getBeansOfType(OncePerRequestFilter.class);
+        Collection<FilterRegistrationBean> registrations =
+                applicationContext.getBeansOfType(FilterRegistrationBean.class).values();
+
+        List<OncePerRequestFilter> customSecurityFilters = filters.values().stream()
+                .filter(f -> f.getClass().getPackageName()
+                        .startsWith("com.tumbuhsikecil.tumbuih_si_kecil_backend.infrastructure.security"))
+                .toList();
+
+        assertThat(customSecurityFilters).isNotEmpty();
+
+        for (OncePerRequestFilter securityFilter : customSecurityFilters) {
+            boolean disabledRegistrationPresent = registrations.stream()
+                    .anyMatch(reg -> reg.getFilter() == securityFilter && !reg.isEnabled());
+            assertThat(disabledRegistrationPresent)
+                    .as("Filter %s must have a FilterRegistrationBean with setEnabled(false)",
+                            securityFilter.getClass().getSimpleName())
+                    .isTrue();
+        }
+    }
 
     @Test
     @DisplayName("GET /actuator/health dapat diakses secara publik dan mengembalikan 200 UP tanpa detail komponen internal")
