@@ -4,52 +4,88 @@ import 'package:tumbuh_sikecil_app/features/auth/domain/entities/auth_token_enti
 class TokenStorage {
   final FlutterSecureStorage _secureStorage;
 
-  static const String _tokenKey = 'jwt_token';
+  static const String _accessTokenKey = 'jwt_token';
+  static const String _refreshTokenKey = 'refresh_token';
   static const String _keyUserId = 'user_id';
   static const String _keyEmail = 'user_email';
   static const String _keyFullName = 'user_full_name';
+  static const String _keyIsPremium = 'is_premium';
 
   TokenStorage({FlutterSecureStorage? secureStorage})
     : _secureStorage = secureStorage ?? const FlutterSecureStorage();
 
-  // Future<void> saveToken(String token) async {
-  //   await _secureStorage.write(key: _tokenKey, value: token);
-  // }
+  Future<void> writeRaw(String key, String value) =>
+      _secureStorage.write(key: key, value: value);
+
+  Future<String?> readRaw(String key) => _secureStorage.read(key: key);
+
+  Future<void> deleteRaw(String key) => _secureStorage.delete(key: key);
 
   Future<void> saveAuthData(AuthTokenEntity user) async {
-    await _secureStorage.write(key: _tokenKey, value: user.token);
-    await _secureStorage.write(key: _keyUserId, value: user.userId);
-    await _secureStorage.write(key: _keyEmail, value: user.email);
-    await _secureStorage.write(key: _keyFullName, value: user.fullName);
+    await writeRaw(_accessTokenKey, user.accessToken);
+    if (user.refreshToken.isNotEmpty) {
+      await writeRaw(_refreshTokenKey, user.refreshToken);
+    }
+    await writeRaw(_keyUserId, user.userId);
+    await writeRaw(_keyEmail, user.email);
+    await writeRaw(_keyFullName, user.fullName);
+    await writeRaw(_keyIsPremium, user.isPremium.toString());
   }
 
-  Future<String?> getToken() async {
-    return await _secureStorage.read(key: _tokenKey);
+  Future<void> saveTokens({
+    required String accessToken,
+    required String refreshToken,
+    bool? isPremium,
+  }) async {
+    await writeRaw(_accessTokenKey, accessToken);
+    await writeRaw(_refreshTokenKey, refreshToken);
+    if (isPremium != null) {
+      await writeRaw(_keyIsPremium, isPremium.toString());
+    }
   }
+
+  Future<String?> getToken() => getAccessToken();
+
+  Future<String?> getAccessToken() => readRaw(_accessTokenKey);
+
+  Future<String?> getRefreshToken() => readRaw(_refreshTokenKey);
 
   Future<AuthTokenEntity?> getUser() async {
-    final token = await _secureStorage.read(key: _tokenKey);
-    final userId = await _secureStorage.read(key: _keyUserId);
-    final email = await _secureStorage.read(key: _keyEmail);
-    final fullName = await _secureStorage.read(key: _keyFullName);
+    final token = await readRaw(_accessTokenKey);
+    final refreshToken = await readRaw(_refreshTokenKey);
+    final userId = await readRaw(_keyUserId);
+    final email = await readRaw(_keyEmail) ?? await readRaw('email');
+    final fullName =
+        await readRaw(_keyFullName) ?? await readRaw('full_name');
+    final isPremium = await isUserPremium();
 
-    if (token != null && userId != null && email != null && fullName != null) {
+    if (token != null &&
+        token.isNotEmpty &&
+        userId != null &&
+        email != null &&
+        fullName != null) {
       return AuthTokenEntity(
         token: token,
+        refreshToken: refreshToken ?? '',
         tokenType: 'Bearer',
         userId: userId,
         email: email,
         fullName: fullName,
+        isPremium: isPremium,
       );
     }
     return null;
   }
 
   Future<void> clearAuthData() async {
-    await _secureStorage.delete(key: _tokenKey);
-    await _secureStorage.delete(key: _keyUserId);
-    await _secureStorage.delete(key: _keyEmail);
-    await _secureStorage.delete(key: _keyFullName);
+    await deleteRaw(_accessTokenKey);
+    await deleteRaw(_refreshTokenKey);
+    await deleteRaw(_keyUserId);
+    await deleteRaw(_keyEmail);
+    await deleteRaw(_keyFullName);
+    await deleteRaw(_keyIsPremium);
+    await deleteRaw('email');
+    await deleteRaw('full_name');
   }
 
   Future<void> saveUser({
@@ -58,18 +94,18 @@ class TokenStorage {
     required String email,
     required bool isPremium,
   }) async {
-    await _secureStorage.write(key: 'user_id', value: id);
-    await _secureStorage.write(key: 'full_name', value: fullName);
-    await _secureStorage.write(key: 'email', value: email);
-    await _secureStorage.write(key: 'is_premium', value: isPremium.toString());
+    await writeRaw(_keyUserId, id);
+    await writeRaw(_keyFullName, fullName);
+    await writeRaw(_keyEmail, email);
+    await writeRaw(_keyIsPremium, isPremium.toString());
   }
 
   Future<bool> isUserPremium() async {
-    final val = await _secureStorage.read(key: 'is_premium');
+    final val = await readRaw(_keyIsPremium);
     return val == 'true';
   }
 
   Future<void> setPremiumStatus(bool isPremium) async {
-    await _secureStorage.write(key: 'is_premium', value: isPremium.toString());
+    await writeRaw(_keyIsPremium, isPremium.toString());
   }
 }
