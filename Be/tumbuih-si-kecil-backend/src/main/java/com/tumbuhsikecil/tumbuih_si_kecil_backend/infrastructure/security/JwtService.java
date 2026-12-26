@@ -73,15 +73,6 @@ public class JwtService implements TokenServicePort {
         }
     }
 
-    public UUID extractUserId(String token) {
-        Claims claims = extractClaims(token);
-        return UUID.fromString(claims.getSubject());
-    }
-
-    public boolean isTokenValid(String token) {
-        return extractValidUserId(token).isPresent();
-    }
-
     private Claims extractClaims(String token) {
         return Jwts.parser()
                 .verifyWith(key)
