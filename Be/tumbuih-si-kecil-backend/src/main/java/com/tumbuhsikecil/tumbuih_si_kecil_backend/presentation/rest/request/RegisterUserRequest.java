@@ -4,16 +4,23 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.util.Locale;
+
 public record RegisterUserRequest(
-       @NotBlank(message = "Email is Required")
-       @Email(message = "Format email is not valid")
-       String email,
+        @NotBlank(message = "Email wajib diisi")
+        @Email(message = "Format email tidak valid")
+        String email,
 
-       @NotBlank
-       @Size(min = 6, message = "Password minimum 6 character")
-       String password,
+        @NotBlank(message = "Password wajib diisi")
+        @Size(min = 8, message = "Password minimal 8 karakter")
+        String password,
 
-       @NotBlank(message = "Full name is Required")
-       String fullName
+        @NotBlank(message = "Nama lengkap wajib diisi")
+        String fullName
 ) {
+    public RegisterUserRequest {
+        if (email != null) {
+            email = email.trim().toLowerCase(Locale.ROOT);
+        }
+    }
 }
