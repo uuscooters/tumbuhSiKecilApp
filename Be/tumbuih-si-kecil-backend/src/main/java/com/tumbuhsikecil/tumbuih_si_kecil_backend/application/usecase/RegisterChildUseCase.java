@@ -2,6 +2,8 @@ package com.tumbuhsikecil.tumbuih_si_kecil_backend.application.usecase;
 
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.dto.ChildResponse;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.dto.RegisterChildCommand;
+import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.exception.ForbiddenOperationException;
+import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.exception.ResourceNotFoundException;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.Child;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.ChildVaccineSchedule;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.User;
@@ -9,6 +11,7 @@ import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.ChildReposit
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.ChildVaccineRepository;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.UserRepository;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.service.ImmunizationScheduleGenerator;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -30,12 +33,14 @@ public class RegisterChildUseCase {
         this.immunizationScheduleGenerator = immunizationScheduleGenerator;
     }
 
+    @Transactional
     public ChildResponse execute(RegisterChildCommand command) {
+        User user = userRepository.findById(command.userId())
+                .orElseThrow(() -> new ResourceNotFoundException("Pengguna tidak ditemukan"));
         List<Child> existingChildren = childRepository.findByUserId(command.userId());
-        User user = userRepository.findById(command.userId()).orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         if (!user.isPremium() && existingChildren.size() >= 1) {
-            throw new IllegalArgumentException("Anda belum berlangganan premium, Silahkan Upgrade ke Tumbuh si Kecil VIP!");
+            throw new ForbiddenOperationException("Anda belum berlangganan premium, Silahkan Upgrade ke Tumbuh si Kecil VIP!");
         }
 
         String name = command.name() != null ? command.name() : "";
