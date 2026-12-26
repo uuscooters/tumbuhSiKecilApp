@@ -4,7 +4,6 @@ import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.dto.ChildVaccineRe
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.dto.CompleteVaccineCommand;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.usecase.CompleteVaccineUseCase;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.usecase.GetChildVaccinesUseCase;
-import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.ChildVaccineSchedule;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.presentation.rest.request.CompleteVaccineRequest;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.presentation.rest.response.ApiResponse;
 import jakarta.validation.Valid;
@@ -16,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("api/v1/immunizations")
+@RequestMapping("/api/v1/immunizations")
 public class ImmunizationController {
 
     private final GetChildVaccinesUseCase getChildVaccinesUseCase;

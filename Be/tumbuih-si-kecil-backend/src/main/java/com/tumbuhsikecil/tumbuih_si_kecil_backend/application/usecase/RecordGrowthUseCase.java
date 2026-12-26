@@ -9,6 +9,7 @@ import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.ZScoreResult;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.ChildRepository;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.GrowthRecordRepository;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.service.WhoGrowthCalculator;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -28,9 +29,10 @@ public class RecordGrowthUseCase {
         this.whoGrowthCalculator = whoGrowthCalculator;
     }
 
+    @Transactional
     public GrowthRecordResponse execute(RecordGrowthCommand command) {
         Child child = childRepository.findByIdAndUserId(command.childId(), command.userId())
-                .orElseThrow(() -> new ResourceNotFoundException("Child not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Data anak tidak ditemukan"));
 
         int ageInMonths = child.getAgeInMonthsAt(command.measurementDate());
 

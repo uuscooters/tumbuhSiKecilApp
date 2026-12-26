@@ -5,6 +5,7 @@ import com.tumbuhsikecil.tumbuih_si_kecil_backend.application.exception.Resource
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.ChildVaccineSchedule;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.ChildRepository;
 import com.tumbuhsikecil.tumbuih_si_kecil_backend.domain.repository.ChildVaccineRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -22,9 +23,10 @@ public class GetChildVaccinesUseCase {
         this.childVaccineRepository = childVaccineRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<ChildVaccineResponse> execute(UUID userId, UUID childId){
         childRepository.findByIdAndUserId(childId,userId).orElseThrow(
-                ()->new ResourceNotFoundException("Child id not found"));
+                ()->new ResourceNotFoundException("Data anak tidak ditemukan"));
 
         List<ChildVaccineSchedule> list = childVaccineRepository.findByChildIdOrderByDueDateAsc(childId);
         LocalDate today = LocalDate.now();
