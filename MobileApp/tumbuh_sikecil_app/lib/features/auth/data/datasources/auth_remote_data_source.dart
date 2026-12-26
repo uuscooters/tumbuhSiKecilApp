@@ -9,6 +9,7 @@ abstract class AuthRemoteDataSource {
     String password,
     String fullName,
   );
+  Future<void> logout(String refreshToken);
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -36,5 +37,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       data: {'email': email, 'password': password, 'fullName': fullName},
     );
     return AuthTokenModel.fromJson(response.data['data']);
+  }
+
+  @override
+  Future<void> logout(String refreshToken) async {
+    await dioClient.dio.post(
+      ApiEndpoint.logout,
+      data: {'refreshToken': refreshToken},
+    );
   }
 }

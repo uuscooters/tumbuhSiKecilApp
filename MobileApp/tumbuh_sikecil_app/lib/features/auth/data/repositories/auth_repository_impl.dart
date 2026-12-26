@@ -44,10 +44,18 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Failure, void>> logout() async {
     try {
+      final refreshToken = await tokenStorage.getRefreshToken();
+      if (refreshToken != null && refreshToken.isNotEmpty) {
+        try {
+          await remoteDataSource.logout(refreshToken);
+        } catch (_) {
+          // Offline or server error must not block local credential wipe
+        }
+      }
       await tokenStorage.clearAuthData();
       return const Right(null);
-    } catch (e) {
-      return Left(ServerFailure('Gagal keluar dari sesi'));
+    } catch (_) {
+      return const Left(ServerFailure('Gagal keluar dari sesi'));
     }
   }
 
