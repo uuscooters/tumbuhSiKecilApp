@@ -39,6 +39,7 @@ public class JwtService implements TokenServicePort {
     public String generateToken(UUID userId, String email) {
         long nowMillis = System.currentTimeMillis();
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(userId.toString())
                 .claim("email", email)
                 .issuedAt(new Date(nowMillis))

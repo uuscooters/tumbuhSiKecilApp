@@ -35,7 +35,7 @@ public class UserRepositoryImpl implements UserRepository {
                 saved.getPasswordHash(),
                 saved.getFullName(),
                 saved.getCreatedAt(),
-                false
+                Boolean.TRUE.equals(saved.getIsPremium())
         );
     }
 
